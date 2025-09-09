@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rick and Morty</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+
+<body class="bg-light">
+
+    <div class="container py-4">
+
+        <h1 class="text-center mb-2 display-2">Personagens do Rick and Morty</h1>
+        <p id="paginaInfo" class="text-center mb-4 text-muted"></p>
+
+        <div class="d-flex justify-content-center mb-2">
+            <button class="btn btn-danger" id="prev">Prev</button>
+            <button class="btn btn-success" id="next">Next</button>
+        </div>
+
+        <div class="row g-4" id="personagens">
+
+
+
+
+        </div>
+    </div>
+
+    <script>
+        const paginaInfo = document.querySelector("#paginaInfo")
+        const prevBtn = document.querySelector("#prev")
+        const nxtBtn = document.querySelector("#next")
+        const conteiner = document.querySelector("#personagens")
+
+        let page = 1
+        const maxPage = 42
+
+        async function carregarPersonagens() {
+            try {
+                paginaInfo.textContent = `Página ${page} de ${maxPage}`
+                prevBtn.disabled = page === 1
+                nxtBtn.disabled = page === 42
+
+                const resposta = await fetch(`https://rickandmortyapi.com/api/character?page=${page}`)
+
+                const dados = await resposta.json()
+
+                conteiner.innerHTML = ``
+
+                dados.results.forEach(personagem => {
+                    const card = `
+                    <div class="col-md-4 col-lg-3">
+                        <div class="card h-100 bg-secondary text-light">
+                            <img src="${personagem.image}" alt="" class="card-img-top">
+                            <div class="card-body">
+                                <h5 class="card-title">${personagem.name}</h5>
+                                <p class="card-text">
+                                    Sataus: ${personagem.status} <br>
+                                    Espécie: ${personagem.species} <br>
+                                    Origem: ${personagem.origin.name}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    `
+                    conteiner.innerHTML += card
+                });
+            } catch (error) {
+                console.log(error)
+            }
+        }
+
+
+        nxtBtn.addEventListener('click', ()=>{
+            if(page < maxPage){
+                page++
+                carregarPersonagens()
+            }
+        })
+
+        prevBtn.addEventListener('click', ()=>{
+            if(page > 1){
+                page--
+                carregarPersonagens()
+            }
+        })
+
+        carregarPersonagens()
+    </script>
+</body>
+
+</html>
